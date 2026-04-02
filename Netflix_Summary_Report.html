@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Netflix Content Analytics — Summary Report · Hemalatha S</title>
+<style>
+:root {
+  --bg:      #060610;
+  --bg2:     #0b0b1e;
+  --surface: rgba(255,255,255,0.04);
+  --border:  rgba(255,255,255,0.08);
+  --primary: #7c6fff;
+  --pink:    #c084fc;
+  --teal:    #06d6a0;
+  --blue:    #38bdf8;
+  --red:     #e50914;
+  --text:    #e8e8f0;
+  --muted:   #7b7b9a;
+  --mono:    'Courier New', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Segoe UI', sans-serif; line-height: 1.7;
+}
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg, #0b0b1e 0%, #12003a 100%);
+  border-bottom: 1px solid rgba(124,111,255,0.2);
+  padding: 3.5rem 4rem;
+  position: relative; overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute; top: -60px; right: -60px;
+  width: 320px; height: 320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(229,9,20,0.15), transparent 70%);
+}
+.header-badge {
+  display: inline-block;
+  font-family: var(--mono); font-size: 0.72rem;
+  background: rgba(229,9,20,0.12); color: var(--red);
+  border: 1px solid rgba(229,9,20,0.3); border-radius: 100px;
+  padding: 0.3rem 1rem; margin-bottom: 1.2rem; letter-spacing: 0.1em;
+}
+header h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+  letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.8rem;
+}
+header h1 span { color: var(--red); }
+.header-meta {
+  font-family: var(--mono); font-size: 0.78rem;
+  color: var(--muted); margin-top: 0.8rem;
+}
+.header-meta strong { color: var(--teal); }
+
+/* ── MAIN ── */
+main { max-width: 960px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+/* ── SECTION TITLES ── */
+.section-label {
+  font-family: var(--mono); font-size: 0.7rem;
+  color: var(--teal); letter-spacing: 0.2em; margin-bottom: 0.5rem;
+}
+h2 {
+  font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;
+  margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.8rem;
+}
+h2 span { color: var(--primary); }
+
+section { margin-bottom: 4rem; }
+
+/* ── STAT CARDS ── */
+.stat-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.4rem; position: relative; overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.stat-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: var(--accent-color, linear-gradient(90deg, var(--primary), var(--teal)));
+}
+.stat-number {
+  font-family: var(--mono); font-size: 1.8rem; font-weight: 800;
+  color: var(--accent-text, var(--primary)); display: block; margin-bottom: 0.3rem;
+}
+.stat-label { font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+/* ── FINDING CARDS ── */
+.finding-list { display: flex; flex-direction: column; gap: 1rem; }
+.finding-card {
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 1.2rem 1.5rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.finding-card:hover { border-color: rgba(124,111,255,0.3); transform: translateX(5px); }
+.finding-num {
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+  background: rgba(124,111,255,0.12); color: var(--primary);
+  border: 1px solid rgba(124,111,255,0.25);
+  border-radius: 6px; padding: 0.25rem 0.6rem;
+  flex-shrink: 0; margin-top: 0.15rem;
+}
+.finding-content h4 {
+  font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; color: var(--text);
+}
+.finding-content p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+.finding-content .highlight {
+  display: inline-block; font-family: var(--mono); font-size: 0.75rem;
+  background: rgba(6,214,160,0.08); color: var(--teal);
+  border: 1px solid rgba(6,214,160,0.2); border-radius: 4px;
+  padding: 0.1rem 0.5rem; margin-top: 0.4rem;
+}
+
+/* ── ANALYSES TABLE ── */
+table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+thead th {
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em;
+  color: var(--teal); padding: 0.7rem 1rem; text-align: left;
+  border-bottom: 1px solid var(--border); background: rgba(6,214,160,0.04);
+}
+tbody td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--muted); }
+tbody td:first-child { font-family: var(--mono); color: var(--primary); font-size: 0.78rem; }
+tbody td strong { color: var(--text); }
+tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* ── TECH STACK ── */
+.tech-row { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
+.tech-chip {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 0.5rem 1rem;
+  font-family: var(--mono); font-size: 0.78rem; color: var(--muted);
+  transition: all 0.2s;
+}
+.tech-chip:hover { border-color: var(--primary); color: var(--pink); }
+
+/* ── STEPS ── */
+.steps { display: flex; flex-direction: column; gap: 0.8rem; }
+.step {
+  display: flex; gap: 1rem; align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1rem 1.2rem;
+}
+.step-num {
+  font-family: var(--mono); font-size: 0.7rem;
+  background: rgba(56,189,248,0.1); color: var(--blue);
+  border: 1px solid rgba(56,189,248,0.2); border-radius: 6px;
+  padding: 0.2rem 0.55rem; flex-shrink: 0;
+}
+.step p { font-size: 0.87rem; color: var(--muted); }
+.step p code {
+  background: rgba(124,111,255,0.1); color: var(--primary);
+  padding: 0.1rem 0.4rem; border-radius: 4px;
+  font-family: var(--mono); font-size: 0.8rem;
+}
+
+/* ── INSIGHTS BOX ── */
+.insights-box {
+  background: rgba(6,214,160,0.04);
+  border: 1px solid rgba(6,214,160,0.15);
+  border-radius: 14px; padding: 1.8rem 2rem;
+  margin-top: 1rem;
+}
+.insights-box h3 {
+  font-family: var(--mono); font-size: 0.75rem;
+  color: var(--teal); letter-spacing: 0.15em;
+  margin-bottom: 1rem;
+}
+.insights-box ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+.insights-box li {
+  display: flex; align-items: flex-start; gap: 0.7rem;
+  font-size: 0.88rem; color: var(--muted);
+}
+.insights-box li::before { content: '▹'; color: var(--teal); font-size: 0.8rem; margin-top: 0.15rem; flex-shrink: 0; }
+.insights-box li strong { color: var(--text); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center; padding: 2rem;
+  font-family: var(--mono); font-size: 0.72rem; color: var(--muted);
+}
+footer span { color: var(--primary); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header { padding: 2.5rem 1.5rem; }
+  main { padding: 2rem 1.2rem 4rem; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">🎬 DATA SCIENCE · EDA · PORTFOLIO PROJECT</div>
+  <h1>Netflix Content<br><span>Analytics</span> — Summary Report</h1>
+  <p style="color:var(--muted);margin-top:0.8rem;font-size:0.93rem;max-width:520px;">
+    A complete exploratory data analysis of Netflix's global content library —
+    10 analyses, 10 visualizations, real business insights.
+  </p>
+  <div class="header-meta" style="margin-top:1.5rem;">
+    <strong>Hemalatha S</strong> &nbsp;·&nbsp; MCA · CMRIT Bengaluru &nbsp;·&nbsp; Class of 2026 &nbsp;·&nbsp;
+    Dataset: Kaggle · netflix_titles.csv
+  </div>
+</header>
+
+<main>
+
+  <!-- DATASET SNAPSHOT -->
+  <section>
+    <p class="section-label">// 01. dataset snapshot</p>
+    <h2>At a <span>Glance</span></h2>
+    <div class="stat-grid">
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--red),var(--pink)); --accent-text: var(--red);">
+        <span class="stat-number">~8,800</span>
+        <span class="stat-label">Total Titles in Dataset</span>
+      </div>
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--primary),var(--pink)); --accent-text: var(--primary);">
+        <span class="stat-number">~70%</span>
+        <span class="stat-label">Movies (vs 30% TV Shows)</span>
+      </div>
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--teal),var(--blue)); --accent-text: var(--teal);">
+        <span class="stat-number">100+</span>
+        <span class="stat-label">Countries Represented</span>
+      </div>
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--blue),var(--primary)); --accent-text: var(--blue);">
+        <span class="stat-number">2008–21</span>
+        <span class="stat-label">Time Span of Dataset</span>
+      </div>
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--pink),var(--red)); --accent-text: var(--pink);">
+        <span class="stat-number">10</span>
+        <span class="stat-label">Analyses Performed</span>
+      </div>
+      <div class="stat-card" style="--accent-color: linear-gradient(90deg,var(--teal),var(--primary)); --accent-text: var(--teal);">
+        <span class="stat-number">12</span>
+        <span class="stat-label">Columns / Features</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALYSES -->
+  <section>
+    <p class="section-label">// 02. analyses performed</p>
+    <h2>All <span>10 Analyses</span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Analysis</th>
+          <th>Visualization Type</th>
+          <th>Key Question Answered</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>01</td><td><strong>Movies vs TV Shows</strong></td><td>Donut + Bar</td><td>What type of content does Netflix host more?</td></tr>
+        <tr><td>02</td><td><strong>Content Added Over Years</strong></td><td>Grouped Bar (2010–21)</td><td>How fast did Netflix grow its library?</td></tr>
+        <tr><td>03</td><td><strong>Top Producing Countries</strong></td><td>Horizontal Bar (Top 12)</td><td>Which countries create the most Netflix content?</td></tr>
+        <tr><td>04</td><td><strong>Genre Distribution</strong></td><td>Bar + Stacked by Type</td><td>What genres dominate, for movies vs shows?</td></tr>
+        <tr><td>05</td><td><strong>Rating Distribution</strong></td><td>Color-coded Bar</td><td>What audience does Netflix primarily target?</td></tr>
+        <tr><td>06</td><td><strong>Duration Analysis</strong></td><td>Histogram + Bar</td><td>How long are Netflix movies? How many seasons?</td></tr>
+        <tr><td>07</td><td><strong>Monthly Addition Trends</strong></td><td>Grouped Bar</td><td>When does Netflix add the most content?</td></tr>
+        <tr><td>08</td><td><strong>Top Directors & Actors</strong></td><td>Horizontal Bar ×2</td><td>Who are the most prolific Netflix creators?</td></tr>
+        <tr><td>09</td><td><strong>Correlation Heatmap</strong></td><td>Lower-triangle Heatmap</td><td>How do features relate to each other?</td></tr>
+        <tr><td>10</td><td><strong>Content Lag Analysis</strong></td><td>Histogram + Box Plot</td><td>How old is content when Netflix acquires it?</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- KEY FINDINGS -->
+  <section>
+    <p class="section-label">// 03. key findings</p>
+    <h2>Business <span>Insights</span></h2>
+    <div class="finding-list">
+      <div class="finding-card">
+        <div class="finding-num">01</div>
+        <div class="finding-content">
+          <h4>Netflix is primarily a Movie platform</h4>
+          <p>Despite TV Shows driving subscriptions, ~70% of Netflix's library is Movies. The platform uses movies as volume filler and TV shows as retention drivers.</p>
+          <span class="highlight">~70% Movies · ~30% TV Shows</span>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num">02</div>
+        <div class="finding-content">
+          <h4>COVID-19 visibly disrupted content additions</h4>
+          <p>Netflix's growth peaked in 2019, then sharply declined in 2020–21. Production shutdowns globally slowed the content pipeline.</p>
+          <span class="highlight">Peak growth: 2016–2019</span>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num">03</div>
+        <div class="finding-content">
+          <h4>US dominates, but international content is rising</h4>
+          <p>The United States accounts for the majority of Netflix titles, but India, UK, Japan, and South Korea are growing rapidly — reflecting Netflix's global-first strategy.</p>
+          <span class="highlight">Top 3: USA · India · UK</span>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num">04</div>
+        <div class="finding-content">
+          <h4>Mature content is Netflix's core identity</h4>
+          <p>TV-MA is the single most common rating on the platform. Netflix intentionally targets adult audiences, using mature themes as a differentiator from broadcast TV.</p>
+          <span class="highlight">Most common rating: TV-MA</span>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num">05</div>
+        <div class="finding-content">
+          <h4>Limited series dominate TV Show strategy</h4>
+          <p>Most TV Shows have only 1 season. Netflix favors the "limited series" model — complete, bingeable stories that don't require renewal decisions.</p>
+          <span class="highlight">Majority of shows: 1 season only</span>
+        </div>
+      </div>
+      <div class="finding-card">
+        <div class="finding-num">06</div>
+        <div class="finding-content">
+          <h4>Netflix prioritizes fresh, recent content</h4>
+          <p>The median lag between a title's original release year and its addition to Netflix is only ~1 year. Netflix actively competes to acquire content quickly after production.</p>
+          <span class="highlight">Median content lag: ~1 year</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TECH STACK -->
+  <section>
+    <p class="section-label">// 04. tech stack</p>
+    <h2>Tools <span>Used</span></h2>
+    <div class="tech-row">
+      <div class="tech-chip">🐍 Python 3.10</div>
+      <div class="tech-chip">🐼 Pandas</div>
+      <div class="tech-chip">🔢 NumPy</div>
+      <div class="tech-chip">📊 Matplotlib</div>
+      <div class="tech-chip">🎨 Seaborn</div>
+      <div class="tech-chip">📓 Jupyter Notebook</div>
+      <div class="tech-chip">🔬 Google Colab</div>
+    </div>
+    <div class="insights-box">
+      <h3>// DATA CLEANING STEPS APPLIED</h3>
+      <ul>
+        <li><strong>Null handling</strong> — director, cast, country, rating filled with defaults</li>
+        <li><strong>Date parsing</strong> — date_added converted to datetime; year_added & month_added extracted</li>
+        <li><strong>Duration parsing</strong> — Numeric values extracted from duration strings</li>
+        <li><strong>Feature engineering</strong> — primary_country, primary_genre, content lag, encoded categoricals</li>
+        <li><strong>Multi-value exploding</strong> — Genre and cast columns split for accurate counts</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOW TO RUN -->
+  <section>
+    <p class="section-label">// 05. how to run</p>
+    <h2>Quick <span>Start</span></h2>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <p>Clone the repo: <code>git clone https://github.com/Hemalatha1412-tech/Netflix-Content-Analytics.git</code></p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <p>Install dependencies: <code>pip install pandas numpy matplotlib seaborn jupyter</code></p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <p>Download <code>netflix_titles.csv</code> from Kaggle and place it in the project root folder</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <p>Launch: <code>jupyter notebook Netflix_Content_Analytics.ipynb</code> and run all cells</p>
+      </div>
+      <div class="step">
+        <span class="step-num">05</span>
+        <p>All 10 plots auto-save as <code>.png</code> files in the project folder</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Designed & Built with 💜 by <span>Hemalatha S</span> · MCA · CMRIT Bengaluru · Data Science Portfolio · 2025
+</footer>
+
+</body>
+</html>
